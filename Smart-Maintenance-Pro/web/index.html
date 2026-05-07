@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard — Smart-Maintenance Pro</title>
+    <link rel="stylesheet" href="resources/css/style.css">
+</head>
+<body>
+<header>
+    <h1>Smart-Maintenance Pro: Centro de Activos</h1>
+    <div id="api-status" class="status-badge">Conectando API...</div>
+</header>
+
+<main class="dashboard-grid">
+    <!-- Panel de Sensores -->
+    <section class="card sensor-panel">
+        <h2>Telemetría en Vivo (Motor_01)</h2>
+        <div class="metrics">
+            <div class="metric-box">
+                <span class="label">Vibración RMS</span>
+                <span id="val-rms" class="value">--</span>
+            </div>
+            <div class="metric-box">
+                <span class="label">Kurtosis</span>
+                <span id="val-kurtosis" class="value">--</span>
+            </div>
+            <div class="metric-box">
+                <span class="label">Temperatura</span>
+                <span id="val-temp" class="value">--</span>
+            </div>
+        </div>
+        <button id="btn-predict" class="btn-primary">Ejecutar Análisis Multimodal</button>
+    </section>
+
+    <!-- Panel de Alertas Críticas -->
+    <section class="card alert-panel">
+        <h2>Alertas de Mantenimiento</h2>
+        <div id="alert-container" class="alert-container">
+            <p class="empty-msg">No hay alertas activas.</p>
+        </div>
+    </section>
+
+    <!-- Detalle de Recomendación -->
+    <section class="card recommendation-panel">
+        <h2>Recomendación del Sistema</h2>
+        <div id="rec-content" class="rec-content">
+            <p>Esperando datos de inspección visual...</p>
+        </div>
+    </section>
+</main>
+
+<script src="resources/js/script.js"></script>
+</body>
+</html>
