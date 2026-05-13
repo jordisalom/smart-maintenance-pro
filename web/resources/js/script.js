@@ -20,12 +20,21 @@ async function checkHealth() {
 }
 
 async function runInference() {
-    const rms = parseFloat(document.getElementById('val-rms').innerText);
-    const kurtosis = parseFloat(document.getElementById('val-kurtosis').innerText);
-    const temp = parseFloat(document.getElementById('val-temp').innerText);
+    const rmsText = document.getElementById('val-rms').innerText;
+    const kurtosisText = document.getElementById('val-kurtosis').innerText;
+    const tempText = document.getElementById('val-temp').innerText.replace("°C", "");
 
-    // En un sistema real, aquí se capturaría un blob de la cámara edge
-    // Simulamos el envío de una imagen vacía para la predicción multimodal
+    const rms = parseFloat(rmsText);
+    const kurtosis = parseFloat(kurtosisText);
+    const temp = parseFloat(tempText);
+
+    // Validación preventiva (Módulo 1: Manejo robusto de errores)
+    if (isNaN(rms) || isNaN(kurtosis) || isNaN(temp)) {
+        console.error("Error: Datos de sensores inválidos (NaN).");
+        alert("Los sensores aún no han capturado datos válidos.");
+        return;
+    }
+
     const formData = new FormData();
     formData.append('rms', rms);
     formData.append('kurtosis', kurtosis);

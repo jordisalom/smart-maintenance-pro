@@ -13,7 +13,7 @@ El proyecto sigue una organización disciplinada del ciclo de vida del software:
 
 ```
 ├─ data/          # telemetry.csv (Dataset generado)
-├─ python/        # data_collector.py · train_models.py · maintenance_api.py
+├─ python/        # data_collector.py · train_models.py · maintenance_api.py · evaluate_models.py
 ├─ models/        # vibration_iforest.pkl · vision_classifier.h5 (Modelos IA)
 └─ web/           # index.html · style.css · script.js (Dashboard)
 ```
@@ -64,6 +64,11 @@ Sigue este orden para garantizar la trazabilidad:
 
 Simula **24h de operación industrial** con un **1% de anomalías**.
 
+```bash
+# Ejecutar desde la raíz: Genera el dataset en data/telemetry.csv
+python python/data_collector.py --out data/telemetry.csv --hours 24 --interval 15
+```
+
 ### 2. Entrenar modelos
 
 Se generan:
@@ -71,14 +76,26 @@ Se generan:
 * Detector de anomalías → *Isolation Forest*
 * Clasificador de visión → *MobileNetV2*
 
-### 3. Lanzar API (FastAPI)
-
 ```bash
-uvicorn maintenance_api:app --reload
+# Procesa los datos y guarda los archivos .pkl y .h5 en models/
+python python/train_models.py
 ```
 
-Disponible en:
-👉 http://localhost:8000
+### 3. Evaluación Técnica
+
+```bash
+# Genera el reporte de precisión y recalada
+python python/evaluate_models.py
+```
+
+### 4. Lanzar API de Mantenimiento
+
+```bash
+python -m uvicorn python.maintenance_api:app --reload --port 8000
+```
+
+* Prueba de salud: Abre en tu navegador http://localhost:8000/health. Debes ver {"status": "online"}
+* Prueba de contrato (Swagger): Ve a http://localhost:8000/docs y prueba el endpoint /predict subiendo una imagen y valores altos de RMS (> 4.0) para forzar una alerta
 
 ### 4. Abrir Dashboard
 

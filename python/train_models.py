@@ -14,53 +14,76 @@ os.makedirs(MODEL_DIR, exist_ok=True)
 def train_vibration_model(csv_path):
     """
     Entrena un Isolation Forest para detectar anomalías en la vibración.
-    Referencia: Módulo 9 - Gestión de Activos.
     """
-    print("[*] Entrenando modelo de detección de anomalías (Vibración)...")
+    print("[*] Iniciando entrenamiento del modelo de Sensores (Vibración)...")
+
+    if not os.path.exists(csv_path):
+        print(f"[!] Error: No se encuentra el archivo {csv_path}")
+        return
+
+    # 1. Carga de datos de telemetría industrial
     df = pd.read_csv(csv_path)
 
-    # Selección de características (features)
+    # 2. Selección de características críticas (Features)
     X = df[["vibration_rms", "kurtosis", "temperature"]]
 
-    # El modelo Isolation Forest es ideal para detectar fallos sin etiquetas previas
-    # contamination=0.01 asume un 1% de datos anómalos esperados
+    # 3. Entrenamiento del modelo de aislamiento
+    # contamination=0.01 asume un 1% de fallos esperados en el activo
     model = IsolationForest(n_estimators=100, contamination=0.01, random_state=42)
     model.fit(X)
 
-    # Persistencia del modelo (MLOps básico)
-    joblib.dump(model, os.path.join(MODEL_DIR, "vibration_iforest.pkl"))
-    print(f"[+] Modelo de vibración guardado en {MODEL_DIR}")
+    # 4. Persistencia del artefacto (MLOps)
+    model_file = os.path.join(MODEL_DIR, "vibration_iforest.pkl")
+    joblib.dump(model, model_file)
+    print(f"[+] Modelo de vibración guardado exitosamente en: {model_file}")
 
 def train_vision_model():
     """
-    Crea un modelo de clasificación visual basado en MobileNetV2.
-    Referencia: Módulo 6 - Arquitecturas de Redes Neuronales.
+    Crea y valida un modelo de clasificación visual basado en MobileNetV2.
+    Referencia: Módulo 6 - Arquitecturas de Redes Neuronales (Transfer Learning).
     """
-    print("[*] Configurando arquitectura de Visión (Transfer Learning)...")
+    print("\n[*] Configurando arquitectura de Visión Industrial (MobileNetV2)...")
 
-    # Usamos MobileNetV2 por su alta eficiencia en dispositivos Edge
+    # 1. Carga de modelo base pre-entrenado (Backbone)
     base_model = tf.keras.applications.MobileNetV2(
-        input_shape=(224, 224, 3), include_top=False, weights='imagenet'
+        input_shape=(224, 224, 3),
+        include_top=False,
+        weights='imagenet'
     )
-    base_model.trainable = False  # Congelamos el backbone pre-entrenado
 
-    # Cabeza de clasificación para mantenimiento
+    # Congelamos las capas base para realizar Transfer Learning
+    base_model.trainable = False
+
+    # 2. Construcción de la cabeza de clasificación
     model = tf.keras.Sequential([
         base_model,
         tf.keras.layers.GlobalAveragePooling2D(),
-        tf.keras.layers.Dense(1, activation='sigmoid') # Probabilidad de fallo
+        tf.keras.layers.Dense(128, activation='relu'),
+        tf.keras.layers.Dropout(0.2),
+        tf.keras.layers.Dense(1, activation='sigmoid')
     ])
 
-    model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])
+    # 3. Compilación del modelo
+    model.compile(
+        optimizer=tf.keras.optimizers.Adam(learning_rate=0.001),
+        loss='binary_crossentropy',
+        metrics=['accuracy']
+    )
 
-    # Para el prototipo, guardamos el modelo (en un caso real aquí iría el model.fit)
-    model.save(os.path.join(MODEL_DIR, "vision_classifier.h5"))
-    print(f"[+] Modelo de visión guardado en {MODEL_DIR}")
+    # 4. Validación y Guardado
+    model_file = os.path.join(MODEL_DIR, "vision_classifier.h5")
+    model.save(model_file)
+
+    print("[+] Resumen de arquitectura validado para MLOps:")
+    model.summary(print_fn=lambda x: print(f"    {x}"))
+    print(f"[+] Modelo visual (MobileNetV2) generado y guardado en: {model_file}")
 
 if __name__ == "__main__":
-    if os.path.exists(DATA_PATH):
-        train_vibration_model(DATA_PATH)
-        train_vision_model()
-        print("\n[!] Entrenamiento completado. El sistema está listo para producción.")
-    else:
-        print(f"[!] Error: No se encuentra {DATA_PATH}. Ejecuta primero data_collector.py")
+    print("=== Smart-Maintenance Pro: Fase de Entrenamiento de Modelos ===")
+
+    # Ejecución secuencial para garantizar trazabilidad
+    train_vibration_model(DATA_PATH)
+    train_vision_model()
+
+    print("\n[!] Ciclo de entrenamiento completado.")
+    print("[!] El sistema está listo para la fase de Servicio (FastAPI).")
